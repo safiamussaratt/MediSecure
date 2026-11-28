@@ -1,4 +1,4 @@
-=# Mini Hospital Management System (MediSecure)
+# Mini Hospital Management System (MediSecure)
 
 A privacy-focused hospital record management application built with **Python**, **Streamlit**, and **SQLite**. The project demonstrates how core information security principles, specifically the **Confidentiality, Integrity, and Availability (CIA) Triad** and selected **GDPR** safeguards, can be integrated into a healthcare workflow.
 
@@ -6,20 +6,35 @@ A privacy-focused hospital record management application built with **Python**, 
 
 ---
 
+## Live Demo
+
+| | Link |
+|---|---|
+| **Live App** | [https://medisecure.streamlit.app/](https://medisecure.streamlit.app/) |
+| **Demo Video** | [Watch the walkthrough](https://drive.google.com/file/d/1L8wQy2HMKLNgbFtOEY3ve0IXkyPLpulP/view?usp=drive_link) |
+
+The app is deployed on Streamlit Community Cloud. Log in with one of the [demo accounts](#demo-accounts) below.
+
+> **Please use fake data only.** The live demo is public, so never enter real patient or personal information. Data on the hosted version is temporary and may be reset at any time (see [Deployment](#deployment-on-streamlit-community-cloud)).
+
+---
+
 ## Table of Contents
 
-1. [Features](#features)
-2. [Roles and Permissions](#roles-and-permissions)
-3. [Tech Stack](#tech-stack)
-4. [Project Structure](#project-structure)
-5. [Getting Started](#getting-started)
-6. [Demo Accounts](#demo-accounts)
-7. [How to Use the App](#how-to-use-the-app)
-8. [Configuration](#configuration)
-9. [Generated Files](#generated-files)
-10. [Troubleshooting](#troubleshooting)
-11. [Known Limitations](#known-limitations)
-12. [License](#license)
+1. [Live Demo](#live-demo)
+2. [Features](#features)
+3. [Roles and Permissions](#roles-and-permissions)
+4. [Tech Stack](#tech-stack)
+5. [Project Structure](#project-structure)
+6. [Getting Started](#getting-started)
+7. [Demo Accounts](#demo-accounts)
+8. [How to Use the App](#how-to-use-the-app)
+9. [Configuration](#configuration)
+10. [Deployment on Streamlit Community Cloud](#deployment-on-streamlit-community-cloud)
+11. [Generated Files](#generated-files)
+12. [Troubleshooting](#troubleshooting)
+13. [Known Limitations](#known-limitations)
+14. [License](#license)
 
 ---
 
@@ -255,6 +270,27 @@ To change the demo accounts, edit the `DEMO_USERS` list in `app.py` **before the
 
 ---
 
+## Deployment on Streamlit Community Cloud
+
+The live demo at [medisecure.streamlit.app](https://medisecure.streamlit.app/) was deployed with [Streamlit Community Cloud](https://streamlit.io/cloud). To deploy your own copy:
+
+1. Push the project to a GitHub repository. Make sure `app.py` and `requirements.txt` are in the repository and that `secret.key` and `hospital.db` are **not** committed (see `.gitignore`).
+2. Sign in at [share.streamlit.io](https://share.streamlit.io) with your GitHub account.
+3. Click **Create app**, then choose your repository, branch, and set the main file path to `app.py`.
+4. Optionally choose a custom subdomain, then click **Deploy**.
+5. Streamlit installs the packages from `requirements.txt` and starts the app. Later pushes to the branch redeploy it automatically.
+
+### What to expect on the hosted version
+
+- **Temporary storage:** Community Cloud does not keep local files permanently. When the app restarts, sleeps after inactivity, or is redeployed, `hospital.db`, `secret.key`, and `last_sync.txt` can be wiped. The app then recreates them automatically, so the demo accounts return but any patients and audit entries you added are lost.
+- **Wake-up delay:** Inactive apps may go to sleep. If you see a "wake up" screen, click the button and wait a moment.
+- **Shared, public instance:** Anyone with the link can reach the login page, and the demo credentials are published in this README. Treat all data as public.
+- **HTTPS is provided** by Streamlit Community Cloud, which addresses the plain HTTP limitation of running locally.
+
+For anything beyond a demo, replace the local SQLite file with a managed database and store the encryption key in a secrets manager (for example Streamlit's `st.secrets` or a cloud key service) instead of a file.
+
+---
+
 ## Generated Files
 
 | File | Description | Handle with care |
@@ -290,6 +326,8 @@ To reset the project completely, stop the app and delete `hospital.db`, `secret.
 | `database is locked` | Another process is using the database. Close other connections or tools (such as a SQLite browser) and refresh. |
 | Port 8501 is already in use | Run on another port: `streamlit run app.py --server.port 8502`. |
 | Locked out after failed logins | Wait for the lockout window (default 5 minutes) or log in with a different account. |
+| Patients or logs disappeared on the hosted demo | Expected on Streamlit Community Cloud: local files are temporary and reset when the app restarts or redeploys. Re-add test data as needed. |
+| Hosted demo shows a "wake up" screen | The app was asleep after inactivity. Click the button and wait for it to start. |
 
 ---
 
@@ -299,7 +337,8 @@ This is a teaching prototype. Notable limitations include:
 
 - The encryption key is stored in a file next to the database. A production system would use a key management service or hardware security module.
 - Demo accounts use well-known default passwords, and there is no password reset, password policy, or multi-factor authentication.
-- The app serves plain HTTP locally. Real deployments need HTTPS and a hardened host.
+- Run locally, the app serves plain HTTP. The Streamlit Community Cloud deployment adds HTTPS, but a real deployment would still need a hardened host.
+- On Streamlit Community Cloud the SQLite database and key file are stored on temporary disk, so data does not persist across restarts.
 - Session state is held in Streamlit's session, not in a server-side session store with token management.
 - The database triggers make the audit log tamper-evident, not tamper-proof: someone with direct access to the database file can still alter it, which the hash chain will then reveal.
 - Patient CSV exports are decrypted and unprotected once downloaded.
